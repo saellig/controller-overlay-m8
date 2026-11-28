@@ -40,6 +40,14 @@
   </div>
 </div>
 
+<script>
+function resizeOverlay() {
+  const scale = Math.min(window.innerWidth / 903, window.innerHeight / 713);
+  document.documentElement.style.setProperty('--overlay-scale', scale);
+}
+window.addEventListener('resize', resizeOverlay);
+resizeOverlay();
+</script>
 <script src="overlay.js"></script>
 </body>
 </html>

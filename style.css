@@ -172,3 +172,11 @@ html, body {
   .ds4 .face.pressed { background-position-y: -73px; }
 
   /* ===== END PS5 Controller Styling ===== */
+
+/* Responsive overlay positioning */
+.controller.ds4 {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--overlay-scale, 1));
+  transform-origin: center;
+}
