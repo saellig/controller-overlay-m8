@@ -1,0 +1,1 @@
+Upload index.html, style.css, overlay.js and the images folder to GitHub Pages. Add ?demo=1 for simulated inputs. Standard Gamepad API mapping. Transparent background. Individual PNG sprites with normal/pressed states. Trigger states crossfade with analog pressure. No animated glow. Physical controller testing required.
