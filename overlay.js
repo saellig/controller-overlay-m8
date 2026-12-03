@@ -1,1 +1,75 @@
-const names=['cross','circle','square','triangle','l1','r1','l2','r2','share','options','ls','rs','up','down','left','right','ps','touch'];const nodes=names.map(n=>document.getElementById(n));const q=new URLSearchParams(location.search);function frame(t){const g=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)[Number(q.get('pad')||0)];const demo=q.has('demo');nodes.forEach((n,i)=>{let v=g?.buttons[i]?.value||0;if(demo)v=i===Math.floor(t/600)%18?1:0;n.style.setProperty('--pressure',v)});for(let i=0;i<2;i++){let x=g?.axes[i*2]||0,y=g?.axes[i*2+1]||0;if(demo){x=Math.sin(t/500+i);y=Math.cos(t/500+i)}if(Math.hypot(x,y)<.07)x=y=0;nodes[10+i].setAttribute('transform',`translate(${x*17} ${y*17})`)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+(function () {
+  // ---- Settings ----
+  var PAD_INDEX    = null; // null = first connected controller, or 0, 1, 2, 3 to pick one
+  var STICK_TRAVEL = 18;   // how many pixels the sticks move at full tilt
+  var DEADZONE     = 0.08;
+
+  var root = document.getElementById('controller');
+  var q = function (s) { return root.querySelector(s); };
+
+  var el = {
+    a: q('.button.a'), b: q('.button.b'), x: q('.button.x'), y: q('.button.y'),
+    lb: q('.bumper.left'), rb: q('.bumper.right'),
+    lt: q('.trigger.left'), rt: q('.trigger.right'),
+    back: q('.back'), start: q('.start'),
+    ls: q('.stick.left'), rs: q('.stick.right'),
+    up: q('.face.up'), down: q('.face.down'), left: q('.face.left'), right: q('.face.right'),
+    meta: q('.meta'), touch: q('.touchpad')
+  };
+
+  // Standard Gamepad API mapping (PS4/PS5/Xbox in Chromium/OBS)
+  var pressedMap = [
+    [0, el.a], [1, el.b], [2, el.x], [3, el.y],
+    [4, el.lb], [5, el.rb],
+    [8, el.back], [9, el.start],
+    [10, el.ls], [11, el.rs],
+    [12, el.up], [13, el.down], [14, el.left], [15, el.right],
+    [16, el.meta], [17, el.touch]
+  ];
+
+  function setStick(node, x, y) {
+    var mag = Math.sqrt(x * x + y * y);
+    if (mag < DEADZONE) { x = 0; y = 0; }
+    else if (mag > 1)   { x /= mag; y /= mag; }
+    node.style.transform = 'translate(' + (x * STICK_TRAVEL).toFixed(1) + 'px,' + (y * STICK_TRAVEL).toFixed(1) + 'px)';
+  }
+
+  function trig(btn) {
+    if (!btn) return 0;
+    return btn.value || (btn.pressed ? 1 : 0);
+  }
+
+  function getPad() {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    if (PAD_INDEX !== null) return pads[PAD_INDEX] || null;
+    for (var i = 0; i < pads.length; i++) {
+      if (pads[i] && pads[i].connected) return pads[i];
+    }
+    return null;
+  }
+
+  function frame() {
+    var gp = getPad(); if(new URLSearchParams(location.search).has("demo")){var t=performance.now()/1000; gp={buttons:Array.from({length:18},(_,i)=>({pressed:Math.floor(t*3)%18===i,value:i===6?(1+Math.sin(t*2))/2:i===7?(1+Math.cos(t*2))/2:0})),axes:[Math.sin(t*2),Math.cos(t*2),Math.cos(t),Math.sin(t)]};}
+
+    if (!gp) {
+      root.classList.remove('disconnected'); pressedMap.forEach(function(p){p[1].classList.remove("pressed")}); el.lt.style.opacity=0; el.rt.style.opacity=0; setStick(el.ls,0,0); setStick(el.rs,0,0);
+    } else {
+      root.classList.remove('disconnected');
+      var btns = gp.buttons, ax = gp.axes;
+
+      for (var i = 0; i < pressedMap.length; i++) {
+        var b = btns[pressedMap[i][0]];
+        pressedMap[i][1].classList.toggle('pressed', !!(b && b.pressed));
+      }
+
+      el.lt.style.opacity = trig(btns[6]);
+      el.rt.style.opacity = trig(btns[7]);
+
+      setStick(el.ls, ax[0] || 0, ax[1] || 0);
+      setStick(el.rs, ax[2] || 0, ax[3] || 0);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();

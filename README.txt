@@ -1,1 +1,1 @@
-Upload all files and images to GitHub Pages. Add ?demo=1 for simulated inputs. Standard Gamepad API mapping; physical controller test required. Independent SVG components, custom raster grip and touch artwork. No shadows or animated lighting.
+Upload index.html, style.css, overlay.js and images/ to GitHub Pages. Demo: ?demo=1. Original GreyPink sprite layout retained. Physical controller testing required.
